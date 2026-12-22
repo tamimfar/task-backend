@@ -1,0 +1,71 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  STUDENT
+  INSTRUCTOR
+  ADMIN
+}
+
+enum EnrollmentStatus {
+  PENDING
+  PAID
+  APPROVED
+  COMPLETED
+  CANCELLED
+}
+
+model User {
+  id          String       @id @default(cuid())
+  name        String
+  email       String       @unique
+  password    String? // Google user-এর password থাকবে না
+  role        Role         @default(STUDENT)
+  isBlocked   Boolean      @default(false)
+  createdAt   DateTime     @default(now())
+  workshops   Workshop[]
+  enrollments Enrollment[]
+}
+
+model Workshop {
+  id           String       @id @default(cuid())
+  title        String
+  description  String
+  category     String
+  price        Int
+  seatsLeft    Int
+  startsAt     DateTime
+  createdAt    DateTime     @default(now())
+  instructor   User         @relation(fields: [instructorId], references: [id])
+  instructorId String
+  enrollments  Enrollment[]
+}
+
+model Enrollment {
+  id         String           @id @default(cuid())
+  status     EnrollmentStatus @default(PENDING)
+  createdAt  DateTime         @default(now())
+  student    User             @relation(fields: [studentId], references: [id])
+  studentId  String
+  workshop   Workshop         @relation(fields: [workshopId], references: [id])
+  workshopId String
+  payments   Payment[]
+
+  @@unique([studentId, workshopId]) // একই workshop-এ দুবার enroll নয়
+}
+
+model Payment {
+  id           String     @id @default(cuid())
+  tranId       String     @unique
+  amount       Int
+  status       String     @default("PENDING")
+  createdAt    DateTime   @default(now())
+  enrollment   Enrollment @relation(fields: [enrollmentId], references: [id])
+  enrollmentId String
+}
