@@ -5,14 +5,19 @@ import cookieParser from "cookie-parser";
 import { prisma } from "./lib/prisma.js";
 import authRoutes from "./routes/auth.routes.js";
 import workshopRoutes from "./routes/workshop.routes.js";
+import enrollmentRoutes from "./routes/enrollment.routes.js";
+import paymentRoutes from "./routes/payment.routes.js";
 const app = express();
 
 app.use(cors({ origin: process.env.CLIENT_URL, credentials: true }));
 app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
 
 app.use("/api/auth", authRoutes);
 app.use("/api/workshops", workshopRoutes);
+app.use("/api/enrollments", enrollmentRoutes);
+app.use("/api/payments", paymentRoutes);
 
 app.get("/api/health", async (_req, res) => {
     const users = await prisma.user.count();
