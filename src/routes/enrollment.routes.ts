@@ -25,9 +25,13 @@ router.post("/", verifyRole("STUDENT"), async (req, res) => {
 
     const existing = await prisma.enrollment.findUnique({
         where: { studentId_workshopId: { studentId, workshopId } },
+        include: { payments: true },
     });
     if (existing && existing.status !== "CANCELLED") {
         return res.status(409).json({ message: "You have already enrolled" });
+    }
+    if (existing?.payments.some((p) => p.status === "SUCCESS")) {
+        return res.status(409).json({ message: "Refund pending. Contact admin" });
     }
 
     const enrollment = await prisma.$transaction(async (tx) => {
